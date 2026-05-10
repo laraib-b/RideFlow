@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RideFlow - Driver</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root{
+    color-scheme: dark;
+    --font-display: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --font-ui: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --bg-0:#07070a;
+    --bg-1:#0b0b10;
+    --panel:rgba(20,20,26,0.78);
+    --panel-2:rgba(14,14,18,0.72);
+    --stroke:rgba(255,255,255,0.10);
+    --stroke-2:rgba(255,255,255,0.16);
+    --text:#f2f2f6;
+    --muted:rgba(242,242,246,0.68);
+    --muted-2:rgba(242,242,246,0.48);
+    --pink:#ff4da6;
+    --pink-2:#ff2f92;
+    --pink-soft:rgba(255,77,166,0.16);
+    --shadow:0 22px 64px rgba(0,0,0,0.60);
+    --radius:16px;
+    --radius-sm:12px;
+  }
+
+  body {
+    font-family: var(--font-ui);
+    background:
+      radial-gradient(1200px 720px at 18% 10%, rgba(255,77,166,0.14), transparent 56%),
+      radial-gradient(900px 560px at 85% 0%, rgba(255,47,146,0.10), transparent 55%),
+      linear-gradient(180deg, var(--bg-0), var(--bg-1));
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  .navbar {
+    background: rgba(12,12,16,0.62);
+    border-bottom: 1px solid var(--stroke);
+    padding: 0 2rem;
+    height: 62px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+    backdrop-filter: blur(10px);
+  }
+  .brand { display: flex; align-items: center; gap: 0.6rem; }
+  .brand-icon {
+    width: 34px; height: 34px;
+    background: linear-gradient(135deg, var(--pink), var(--pink-2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.9rem;
+    box-shadow: 0 12px 28px rgba(255,77,166,0.22);
+  }
+  .brand h2 { font-family: var(--font-display); font-size: 1.12rem; font-weight: 700; color: var(--text); letter-spacing: -0.6px; }
+  .nav-right { display: flex; align-items: center; gap: 1rem; }
+  .welcome { font-size: 0.86rem; color: var(--muted); }
+  .welcome span { color: rgba(255,77,166,0.95); font-weight: 600; }
+  .btn-logout {
+    padding: 0.45rem 0.95rem; background: rgba(255,255,255,0.03);
+    border: 1px solid var(--stroke); color: var(--muted);
+    border-radius: 10px; cursor: pointer;
+    font-size: 0.82rem; font-family: 'DM Sans', sans-serif;
+    transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+  .btn-logout:hover { border-color: var(--stroke-2); background: rgba(255,255,255,0.05); color: var(--text); transform: translateY(-1px); }
+  .btn-logout:active { transform: translateY(0px) scale(0.99); }
+
+  .status-banner {
+    background: rgba(12,12,16,0.42);
+    border-bottom: 1px solid var(--stroke);
+    padding: 0.7rem 2rem;
+    display: flex; align-items: center; gap: 1.2rem;
+    font-size: 0.84rem;
+    color: var(--muted-2);
+    backdrop-filter: blur(10px);
+  }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 0.4rem; }
+  .status-dot.available { background: rgba(255,77,166,0.95); box-shadow: 0 0 10px rgba(255,77,166,0.65); }
+  .status-dot.offline   { background: #555; }
+  .status-dot.busy      { background: rgba(255,47,146,0.95); box-shadow: 0 0 10px rgba(255,47,146,0.65); }
+  .status-pill { display: flex; align-items: center; gap: 0.4rem; color: #aaa; }
+
+  .tab-bar {
+    background: rgba(12,12,16,0.42);
+    border-bottom: 1px solid var(--stroke);
+    padding: 0 2rem;
+    display: flex;
+    gap: 0.4rem;
+    backdrop-filter: blur(10px);
+  }
+  .tab-btn { padding: 0.9rem 1.2rem; font-size: 0.85rem; font-weight: 500; color: #666; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; font-family: 'DM Sans', sans-serif; position: relative; }
+  .tab-btn { padding: 0.95rem 1.05rem; font-size: 0.86rem; font-weight: 600; color: var(--muted-2); cursor: pointer; border-bottom: 2px solid transparent; transition: color 0.2s ease, transform 0.12s ease; font-family: 'DM Sans', sans-serif; position: relative; }
+  .tab-btn.active { color: rgba(255,77,166,0.95); border-bottom-color: rgba(255,77,166,0.95); }
+  .tab-btn:hover:not(.active) { color: var(--muted); transform: translateY(-1px); }
+  .tab-btn .badge-count { position: absolute; top: 8px; right: 6px; background: #ff6b6b; color: #fff; border-radius: 50%; width: 16px; height: 16px; font-size: 0.65rem; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+
+  .container { max-width: 980px; margin: 2rem auto; padding: 0 1.5rem; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.2rem; }
+  .stat-card { background: linear-gradient(180deg, rgba(24,24,32,0.76), rgba(14,14,20,0.68)); border: 1px solid var(--stroke); border-radius: 14px; padding: 1.2rem; display: flex; flex-direction: column; gap: 0.35rem; box-shadow: 0 14px 40px rgba(0,0,0,0.42); backdrop-filter: blur(10px); }
+  .stat-label { font-size: 0.75rem; color: var(--muted-2); font-weight: 600; letter-spacing: 0.2px; }
+  .stat-value { font-family: var(--font-display); font-size: 1.7rem; font-weight: 700; color: var(--text); letter-spacing: -0.6px; }
+  .stat-value.green { color: rgba(255,77,166,0.95); }
+  .stat-value.yellow { color: rgba(255,120,196,0.95); }
+
+  .card { background: linear-gradient(180deg, rgba(24,24,32,0.76), rgba(14,14,20,0.68)); border: 1px solid var(--stroke); border-radius: var(--radius); padding: 1.6rem; margin-bottom: 1.2rem; box-shadow: 0 16px 48px rgba(0,0,0,0.45); backdrop-filter: blur(10px); }
+  .card-title { font-family: var(--font-display); font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 1.2rem; display: flex; align-items: center; gap: 0.6rem; letter-spacing: -0.6px; }
+  .card-title .icon { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; }
+
+  label { display: block; font-size: 0.74rem; color: var(--muted); margin-bottom: 0.35rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+  input, select { width: 100%; padding: 0.68rem 0.95rem; background: rgba(9,9,12,0.62); border: 1px solid var(--stroke); border-radius: var(--radius-sm); font-size: 0.9rem; color: var(--text); margin-bottom: 0.9rem; outline: none; font-family: var(--font-ui); transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease, background 0.18s ease; }
+  input:focus, select:focus { border-color: rgba(255,77,166,0.7); box-shadow: 0 0 0 4px rgba(255,77,166,0.14); }
+  input::placeholder { color: rgba(242,242,246,0.36); }
+  select option { background: #0f0f14; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+
+  .avail-btns { display: flex; gap: 0.6rem; }
+  .btn { padding: 0.68rem 1.15rem; border: none; border-radius: 12px; font-size: 0.9rem; font-weight: 700; cursor: pointer; font-family: var(--font-ui); letter-spacing: 0.02em; transition: transform 0.12s ease, filter 0.18s ease, box-shadow 0.18s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease; }
+  .btn:active { transform: translateY(1px) scale(0.99); }
+  .btn-green { background: linear-gradient(135deg, var(--pink), var(--pink-2)); color: #0b0b10; box-shadow: 0 14px 30px rgba(255,77,166,0.20); }
+  .btn-green:hover { filter: brightness(1.06) saturate(1.05); box-shadow: 0 16px 34px rgba(255,77,166,0.26); }
+  .btn-ghost { background: rgba(255,255,255,0.04); color: var(--muted); border: 1px solid var(--stroke); }
+  .btn-ghost:hover { background: rgba(255,255,255,0.06); border-color: var(--stroke-2); color: var(--text); }
+  .btn-yellow { background: linear-gradient(135deg, rgba(255,77,166,0.92), rgba(255,47,146,0.90)); color: #0b0b10; box-shadow: 0 14px 30px rgba(255,77,166,0.18); }
+  .btn-yellow:hover { filter: brightness(1.06) saturate(1.05); }
+  .btn-danger { background: rgba(255,107,107,0.15); color: #ff6b6b; border: 1px solid rgba(255,107,107,0.2); }
+  .btn-sm { padding: 0.4rem 0.8rem; font-size: 0.8rem; }
+
+  .msg { margin-top: 0.8rem; font-size: 0.83rem; padding: 0.5rem 0.8rem; border-radius: 8px; display: none; }
+  .msg.show { display: block; }
+  .msg.success { color: #5ade8e; background: rgba(90,222,142,0.08); border: 1px solid rgba(90,222,142,0.15); }
+  .msg.error   { color: #ff6b6b; background: rgba(255,107,107,0.08); border: 1px solid rgba(255,107,107,0.15); }
+
+  .table-wrap { overflow-x: auto; margin-top: 0.5rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  th { text-align: left; color: rgba(242,242,246,0.52); font-weight: 600; padding: 0.65rem 0.7rem; border-bottom: 1px solid rgba(255,255,255,0.10); white-space: nowrap; }
+  td { padding: 0.78rem 0.7rem; border-bottom: 1px solid rgba(255,255,255,0.06); color: rgba(242,242,246,0.78); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,77,166,0.045); }
+
+  .badge { display: inline-block; padding: 0.2rem 0.55rem; border-radius: 20px; font-size: 0.73rem; font-weight: 600; }
+  .badge-requested { background: rgba(100,100,255,0.15); color: #8a8aff; }
+  .badge-assigned  { background: rgba(255,77,166,0.14);  color: rgba(255,77,166,0.95); border: 1px solid rgba(255,77,166,0.18); }
+  .badge-ongoing   { background: rgba(255,77,166,0.12);  color: rgba(255,120,196,0.95); border: 1px solid rgba(255,77,166,0.16); }
+  .badge-completed { background: rgba(90,222,142,0.15);  color: #5ade8e; }
+  .badge-cancelled { background: rgba(255,107,107,0.15); color: #ff6b6b; }
+
+  .empty-state { text-align: center; padding: 2.5rem 1rem; color: #555; font-size: 0.88rem; }
+  .empty-state .big { font-size: 2rem; margin-bottom: 0.5rem; }
+
+  .verify-warning { background: rgba(255,77,166,0.08); border: 1px solid rgba(255,77,166,0.18); border-radius: 12px; padding: 1rem 1.2rem; color: rgba(255,77,166,0.95); font-size: 0.85rem; margin-bottom: 1.2rem; display: none; }
+  .verify-warning.show { display: flex; align-items: center; gap: 0.6rem; }
+
+  /* incoming ride card */
+  .incoming-ride {
+    background: rgba(9,9,12,0.62); border: 1px solid rgba(255,77,166,0.22); border-radius: 14px;
+    padding: 1rem 1.2rem; margin-bottom: 0.8rem;
+    animation: pulse-border 2s infinite;
+  }
+  @keyframes pulse-border {
+    0%, 100% { border-color: rgba(255,77,166,0.22); box-shadow: 0 0 0 rgba(255,77,166,0.0); }
+    50% { border-color: rgba(255,77,166,0.60); box-shadow: 0 0 26px rgba(255,77,166,0.14); }
+  }
+  .incoming-ride .ir-header { font-family: var(--font-display); font-size: 0.98rem; color: rgba(255,77,166,0.95); font-weight: 700; margin-bottom: 0.5rem; letter-spacing: -0.6px; }
+  .incoming-ride .ir-detail { font-size: 0.83rem; color: #888; margin-bottom: 0.2rem; }
+  .incoming-ride .ir-detail span { color: #ccc; }
+  .incoming-ride .ir-btns { display: flex; gap: 0.6rem; margin-top: 0.8rem; }
+  .no-incoming { text-align: center; padding: 1.5rem; color: #444; font-size: 0.85rem; }
+
+  @media (max-width: 820px) {
+    .container { padding: 0 1rem; margin: 1.2rem auto; }
+    .navbar, .tab-bar, .status-banner { padding: 0 1rem; }
+    .status-banner { flex-wrap: wrap; row-gap: 0.5rem; }
+  }
+
+  @media (max-width: 640px) {
+    .row { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: 1fr; }
+    .tab-bar { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .tab-btn { white-space: nowrap; }
+    .welcome { display: none; }
+    .avail-btns { flex-direction: column; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="navbar">
+  <div class="brand">
+    <div class="brand-icon">🚕</div>
+    <h2>RideFlow</h2>
+  </div>
+  <div class="nav-right">
+    <div class="welcome">Driver: <span id="welcomeName">—</span></div>
+    <button class="btn-logout" onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<div class="status-banner">
+  <div class="status-pill">
+    <span class="status-dot" id="statusDot"></span>
+    <span id="statusLabel">Loading...</span>
+  </div>
+  <span style="color:#444">|</span>
+  <span>Verification: <span id="verifyLabel" style="color:#aaa">—</span></span>
+  <span style="color:#444">|</span>
+  <span>Avg Rating: <span id="ratingLabel" style="color:#aaa">—</span></span>
+</div>
+
+<div class="tab-bar">
+  <div class="tab-btn active" onclick="switchTab('dashboard', this)">Dashboard</div>
+  <div class="tab-btn" onclick="switchTab('incoming', this)" id="incomingTab">
+    Incoming Rides
+    <span class="badge-count" id="incomingCount" style="display:none">0</span>
+  </div>
+  <div class="tab-btn" onclick="switchTab('rides', this)">My Rides</div>
+  <div class="tab-btn" onclick="switchTab('earnings', this)">Earnings</div>
+  <div class="tab-btn" onclick="switchTab('rate', this)">Rate Rider</div>
+</div>
+
+<div class="container">
+
+  <!-- ── DASHBOARD ── -->
+  <div class="section active" id="dashboardSection">
+
+    <div class="verify-warning" id="verifyWarning">
+      ⚠️ Your account is pending verification. You won't receive rides until an admin verifies your profile.
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Trips</div>
+        <div class="stat-value" id="statTrips">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Wallet Balance</div>
+        <div class="stat-value green" id="statWallet">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Avg Rating</div>
+        <div class="stat-value yellow" id="statRating">—</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><div class="icon" style="background:rgba(90,222,142,0.15)">📡</div> Availability</div>
+      <p style="color:#666; font-size:0.85rem; margin-bottom:1rem;">Go online to start receiving ride assignments. Go offline to stop.</p>
+      <div class="avail-btns">
+        <button class="btn btn-green" onclick="setStatus('available')">🟢 Go Online</button>
+        <button class="btn btn-ghost" onclick="setStatus('offline')">⚫ Go Offline</button>
+      </div>
+      <div class="msg" id="statusMsg"></div>
+    </div>
+
+  </div>
+
+  <!-- ── INCOMING RIDES ── -->
+  <div class="section" id="incomingSection">
+    <div class="card">
+      <div class="card-title"><div class="icon" style="background:rgba(245,200,66,0.15)">🔔</div> Incoming Ride Requests</div>
+      <p style="color:#666; font-size:0.83rem; margin-bottom:1rem;">These rides have been assigned to you. Accept to start the trip or reject to release it back to the pool.</p>
+      <button class="btn btn-ghost btn-sm" onclick="loadIncomingRides()" style="margin-bottom:1rem">↻ Refresh</button>
+      <div class="msg" id="incomingMsg"></div>
+      <div id="incomingList"><div class="no-incoming">↻ Click refresh to check for new rides.</div></div>
+    </div>
+  </div>
+
+  <!-- ── MY RIDES ── -->
+  <div class="section" id="ridesSection">
+    <div class="card">
+      <div class="card-title"><div class="icon" style="background:rgba(138,138,255,0.15)">🕓</div> Assigned Rides</div>
+      <button class="btn btn-ghost btn-sm" onclick="loadMyRides()" style="margin-bottom:1rem">↻ Refresh</button>
+      <div class="table-wrap">
+        <table id="ridesTable">
+          <thead><tr><th>Ride ID</th><th>From</th><th>To</th><th>Rider</th><th>Rider ID</th><th>Rider Phone</th><th>Fare</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── EARNINGS ── -->
+  <div class="section" id="earningsSection">
+    <div class="card">
+      <div class="card-title"><div class="icon" style="background:rgba(90,222,142,0.15)">💰</div> Earnings History</div>
+      <button class="btn btn-ghost btn-sm" onclick="loadEarnings()" style="margin-bottom:1rem">↻ Refresh</button>
+      <div class="table-wrap">
+        <table id="earningsTable">
+          <thead><tr><th>Ride ID</th><th>Gross</th><th>Commission (20%)</th><th>Net Earned</th><th>Date</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── RATE RIDER ── -->
+  <div class="section" id="rateSection">
+    <div class="card">
+      <div class="card-title"><div class="icon" style="background:rgba(255,200,0,0.15)">⭐</div> Rate a Rider</div>
+      <p style="color:var(--muted-2);font-size:0.82rem;margin-bottom:1rem">
+        Tip: open the <b>My Rides</b> tab to copy the <b>Ride ID</b> and <b>Rider ID</b> for the trip you want to rate.
+      </p>
+      <div class="row">
+        <div>
+          <label>Ride ID</label>
+          <input type="number" id="rateRideId" placeholder="e.g. 3">
+        </div>
+        <div>
+          <label>Rider User ID</label>
+          <input type="number" id="rateRiderId" placeholder="e.g. 2">
+        </div>
+      </div>
+      <label>Score (1–5)</label>
+      <input type="number" id="rateScore" placeholder="5" min="1" max="5">
+      <label>Comment (optional)</label>
+      <input type="text" id="rateComment" placeholder="Polite passenger!">
+      <button class="btn btn-yellow" onclick="submitRating()">Submit Rating</button>
+      <div class="msg" id="ratingMsg"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const user = JSON.parse(sessionStorage.getItem('user'));
+  if (!user || user.role !== 'driver') window.location.href = '/index.html';
+  document.getElementById('welcomeName').innerText = user.full_name;
+
+  let driverProfile = null;
+
+  // ── TABS ──
+  function switchTab(name, el) {
+    document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById(name + 'Section').classList.add('active');
+    if (name === 'incoming') loadIncomingRides();
+    if (name === 'rides') loadMyRides();
+    if (name === 'earnings') loadEarnings();
+  }
+
+  function showMsg(id, text, type) {
+    const el = document.getElementById(id);
+    el.innerText = text;
+    el.className = 'msg show ' + type;
+  }
+
+  function statusBadge(s) { return `<span class="badge badge-${s}">${s}</span>`; }
+
+  // ── LOAD PROFILE ──
+  async function loadProfile() {
+    try {
+      const res = await fetch('/drivers/profile/' + user.user_id);
+      const data = await res.json();
+      if (!data.success) return;
+      driverProfile = data.driver;
+
+      const dot = document.getElementById('statusDot');
+      dot.className = 'status-dot ' + driverProfile.availability_status;
+      document.getElementById('statusLabel').innerText =
+        driverProfile.availability_status.charAt(0).toUpperCase() + driverProfile.availability_status.slice(1);
+
+      const vStatus = driverProfile.verification_status;
+      document.getElementById('verifyLabel').innerText = vStatus;
+      document.getElementById('verifyLabel').style.color =
+        vStatus === 'verified' ? '#5ade8e' : vStatus === 'rejected' ? '#ff6b6b' : '#f5c842';
+
+      document.getElementById('ratingLabel').innerText =
+        driverProfile.avg_rating > 0 ? '⭐ ' + parseFloat(driverProfile.avg_rating).toFixed(1) : 'No ratings yet';
+
+      document.getElementById('statTrips').innerText = driverProfile.total_trips;
+      document.getElementById('statWallet').innerText = 'Rs. ' + parseFloat(driverProfile.wallet_balance).toFixed(0);
+      document.getElementById('statRating').innerText =
+        driverProfile.avg_rating > 0 ? parseFloat(driverProfile.avg_rating).toFixed(1) + ' ★' : '—';
+
+      if (vStatus !== 'verified') document.getElementById('verifyWarning').classList.add('show');
+
+      sessionStorage.setItem('driver_id', driverProfile.driver_id);
+
+      // check for incoming rides in background
+      checkIncomingCount();
+    } catch (e) { console.error('profile load error', e); }
+  }
+
+  // ── CHECK INCOMING COUNT (badge on tab) ──
+  async function checkIncomingCount() {
+    if (!driverProfile) return;
+    try {
+      const res = await fetch('/rides/pending/' + driverProfile.driver_id);
+      const data = await res.json();
+      const count = data.rides ? data.rides.length : 0;
+      const badge = document.getElementById('incomingCount');
+      if (count > 0) {
+        badge.innerText = count;
+        badge.style.display = 'flex';
+      } else {
+        badge.style.display = 'none';
+      }
+    } catch (e) {}
+  }
+
+  // ── AVAILABILITY ──
+  async function setStatus(status) {
+    try {
+      const res = await fetch('/drivers/status', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_id: user.user_id, availability_status: status })
+      });
+      const data = await res.json();
+      showMsg('statusMsg', data.message, data.success ? 'success' : 'error');
+      if (data.success) loadProfile();
+    } catch (e) { showMsg('statusMsg', 'Connection error.', 'error'); }
+  }
+
+  // ── INCOMING RIDES ──
+  async function loadIncomingRides() {
+    if (!driverProfile) { await loadProfile(); }
+    if (!driverProfile) return;
+    try {
+      const res = await fetch('/rides/pending/' + driverProfile.driver_id);
+      const data = await res.json();
+      const list = document.getElementById('incomingList');
+
+      if (!data.rides || data.rides.length === 0) {
+        list.innerHTML = '<div class="no-incoming">No pending rides right now. Go online to receive requests.</div>';
+        document.getElementById('incomingCount').style.display = 'none';
+        return;
+      }
+
+      list.innerHTML = '';
+      data.rides.forEach(r => {
+        const div = document.createElement('div');
+        div.className = 'incoming-ride';
+        div.innerHTML = `
+        <div class="ir-header">🔔 New Ride Request #${r.ride_id}</div>
+        <div class="ir-detail">📍 From: <span>${r.pickup}</span></div>
+        <div class="ir-detail">🏁 To: <span>${r.dropoff}</span></div>
+        <div class="ir-detail">🌆 City: <span>${r.city}</span></div>
+        <div class="ir-detail">👤 Rider: <span>${r.rider_name}</span></div>
+        <div class="ir-detail">📞 Rider Phone: <span style="color:#f5c842">${r.rider_phone}</span></div>
+        <div class="ir-detail">💰 Fare: <span style="color:#5ade8e;font-weight:600">Rs. ${r.fare ? parseFloat(r.fare).toFixed(0) : '—'}</span></div>
+        <div class="ir-detail" style="font-size:0.78rem;color:#555">${r.distance_km || '—'} km · ~${r.duration_min || '—'} min</div>
+        <div class="ir-btns">
+          <button class="btn btn-green btn-sm" onclick="acceptRide(${r.ride_id})">✓ Accept</button>
+          <button class="btn btn-danger btn-sm" onclick="rejectRide(${r.ride_id})">✗ Reject</button>
+        </div>`;
+        list.appendChild(div);
+      });
+    } catch (e) {
+      document.getElementById('incomingList').innerHTML = '<div class="no-incoming" style="color:#ff6b6b">Failed to load.</div>';
+    }
+  }
+
+  async function acceptRide(ride_id) {
+    try {
+      const res = await fetch('/rides/status', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ride_id, ride_status: 'ongoing' })
+      });
+      const data = await res.json();
+      if (data.success) {
+        showMsg('incomingMsg', `Ride #${ride_id} accepted. Mark it Completed from My Rides when the trip ends.`, 'success');
+        loadIncomingRides();
+        loadProfile();
+      } else {
+        showMsg('incomingMsg', data.message || 'Could not accept ride.', 'error');
+      }
+    } catch (e) { showMsg('incomingMsg', 'Connection error.', 'error'); }
+  }
+
+  async function rejectRide(ride_id) {
+    // cancel and free driver back to available
+    try {
+      await fetch('/rides/status', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ride_id, ride_status: 'cancelled' })
+      });
+      // set driver back to available
+      await fetch('/drivers/status', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_id: user.user_id, availability_status: 'available' })
+      });
+      showMsg('incomingMsg', `Ride #${ride_id} rejected.`, 'success');
+      loadIncomingRides();
+      loadProfile();
+    } catch (e) { showMsg('incomingMsg', 'Connection error.', 'error'); }
+  }
+
+  // ── RIDE STATUS (ongoing → completed etc.) ──
+  async function updateRideStatus() {
+    const ride_id = parseInt(document.getElementById('rideId').value);
+    const ride_status = document.getElementById('rideStatus').value;
+    if (!ride_id) { showMsg('rideMsg', 'Enter a ride ID.', 'error'); return; }
+    try {
+      const res = await fetch('/rides/status', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ride_id, ride_status })
+      });
+      const data = await res.json();
+      showMsg('rideMsg', data.message, data.success ? 'success' : 'error');
+      if (data.success) loadProfile(); // refresh wallet/trips
+    } catch (e) { showMsg('rideMsg', 'Connection error.', 'error'); }
+  }
+
+  // ── MY RIDES ──
+  async function loadMyRides() {
+    if (!driverProfile) { await loadProfile(); }
+    if (!driverProfile) return;
+    try {
+      const res = await fetch('/rides/driver/' + driverProfile.driver_id);
+      const data = await res.json();
+      const tbody = document.querySelector('#ridesTable tbody');
+      tbody.innerHTML = '';
+      if (!data.rides || data.rides.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9"><div class="empty-state"><div class="big">🛣️</div>No rides assigned yet</div></td></tr>`;
+        return;
+      }
+      data.rides.forEach(r => {
+        const date = r.created_at ? new Date(r.created_at).toLocaleDateString() : '—';
+        tbody.innerHTML += `
+          <tr>
+            <td>#${r.ride_id}</td>
+            <td>${r.pickup}</td>
+            <td>${r.dropoff}</td>
+            <td>${r.rider_name || '—'}</td>
+            <td style="color:rgba(255,77,166,0.95);font-weight:600">${r.rider_user_id ? '#' + r.rider_user_id : '—'}</td>
+            <td>${r.rider_phone || '—'}</td>
+            <td>${r.fare ? 'Rs. ' + parseFloat(r.fare).toFixed(0) : '—'}</td>
+            <td>${statusBadge(r.ride_status)}</td>
+            <td>${date}</td>
+          </tr>`;
+      });
+    } catch (e) {
+      document.querySelector('#ridesTable tbody').innerHTML = `<tr><td colspan="9" style="text-align:center;color:#555">Failed to load.</td></tr>`;
+    }
+  }
+
+  // ── EARNINGS ──
+  async function loadEarnings() {
+    if (!driverProfile) { await loadProfile(); }
+    if (!driverProfile) return;
+    try {
+      const res = await fetch('/drivers/earnings/' + driverProfile.driver_id);
+      const data = await res.json();
+      const tbody = document.querySelector('#earningsTable tbody');
+      tbody.innerHTML = '';
+      if (!data.earnings || data.earnings.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state"><div class="big">💸</div>No earnings yet</div></td></tr>`;
+        return;
+      }
+      data.earnings.forEach(e => {
+        const date = e.earned_at ? new Date(e.earned_at).toLocaleDateString() : '—';
+        tbody.innerHTML += `
+          <tr>
+            <td>#${e.ride_id}</td>
+            <td>Rs. ${parseFloat(e.gross_amount).toFixed(0)}</td>
+            <td style="color:#ff6b6b">- Rs. ${parseFloat(e.commission).toFixed(0)}</td>
+            <td style="color:#5ade8e">Rs. ${parseFloat(e.net_amount).toFixed(0)}</td>
+            <td>${date}</td>
+          </tr>`;
+      });
+    } catch (e) {
+      document.querySelector('#earningsTable tbody').innerHTML = `<tr><td colspan="5" style="text-align:center;color:#555">Failed to load.</td></tr>`;
+    }
+  }
+
+  // ── RATING ──
+  async function submitRating() {
+    const ride_id = parseInt(document.getElementById('rateRideId').value);
+    const received_by = parseInt(document.getElementById('rateRiderId').value);
+    const score = parseInt(document.getElementById('rateScore').value);
+    const comment = document.getElementById('rateComment').value;
+    if (!ride_id || !received_by || !score) { showMsg('ratingMsg', 'Fill in all required fields.', 'error'); return; }
+    if (score < 1 || score > 5) { showMsg('ratingMsg', 'Score must be between 1 and 5.', 'error'); return; }
+    try {
+      const res = await fetch('/ratings', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ given_by: user.user_id, received_by, ride_id, score, comment, rated_as: 'rider' })
+      });
+      const data = await res.json();
+      showMsg('ratingMsg', data.message, data.success ? 'success' : 'error');
+    } catch (e) { showMsg('ratingMsg', 'Connection error.', 'error'); }
+  }
+
+  function logout() { sessionStorage.clear(); window.location.href = '/index.html'; }
+
+  // ── INIT ──
+  loadProfile();
+  // poll for incoming rides every 30s when driver is on the page
+  setInterval(() => { if (driverProfile) checkIncomingCount(); }, 30000);
+</script>
+</body>
+</html>

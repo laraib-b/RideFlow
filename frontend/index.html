@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RideFlow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root{
+    color-scheme: dark;
+    --font-display: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --font-ui: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --bg-0:#07070a;
+    --bg-1:#0b0b10;
+    --panel:rgba(20,20,26,0.78);
+    --panel-2:rgba(14,14,18,0.72);
+    --stroke:rgba(255,255,255,0.10);
+    --stroke-2:rgba(255,255,255,0.16);
+    --text:#f2f2f6;
+    --muted:rgba(242,242,246,0.68);
+    --muted-2:rgba(242,242,246,0.48);
+    --pink:#ff4da6;
+    --pink-2:#ff2f92;
+    --pink-soft:rgba(255,77,166,0.16);
+    --shadow:0 24px 70px rgba(0,0,0,0.62);
+    --radius:20px;
+    --radius-sm:12px;
+  }
+
+  body {
+    font-family: var(--font-ui);
+    background:
+      radial-gradient(1000px 600px at 18% 10%, rgba(255,77,166,0.16), transparent 55%),
+      radial-gradient(900px 540px at 85% 15%, rgba(255,47,146,0.12), transparent 52%),
+      radial-gradient(1100px 700px at 60% 95%, rgba(255,77,166,0.10), transparent 60%),
+      linear-gradient(180deg, var(--bg-0), var(--bg-1));
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    color: var(--text);
+  }
+
+  /* background grid texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+
+  /* glowing blobs */
+  .blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.15;
+    pointer-events: none;
+  }
+  .blob-1 { width: 460px; height: 460px; background: var(--pink); top: -130px; right: -120px; opacity: 0.14; }
+  .blob-2 { width: 360px; height: 360px; background: #ff7bc0; bottom: -110px; left: -110px; opacity: 0.12; }
+
+  .card {
+    background: linear-gradient(180deg, rgba(24,24,32,0.78), rgba(16,16,22,0.70));
+    border: 1px solid var(--stroke);
+    padding: 2.5rem;
+    border-radius: var(--radius);
+    width: 400px;
+    position: relative;
+    z-index: 1;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(10px);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 2rem;
+  }
+
+  .brand-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--pink), var(--pink-2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+    box-shadow: 0 10px 28px rgba(255,77,166,0.22);
+  }
+
+  .brand h1 {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.7px;
+  }
+
+  .tabs {
+    display: flex;
+    background: rgba(10,10,14,0.6);
+    border-radius: 10px;
+    padding: 4px;
+    margin-bottom: 1.8rem;
+    border: 1px solid var(--stroke);
+  }
+
+  .tab {
+    flex: 1;
+    text-align: center;
+    padding: 0.55rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    color: var(--muted-2);
+    font-weight: 500;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.12s ease;
+    user-select: none;
+  }
+
+  .tab.active {
+    background: linear-gradient(135deg, rgba(255,77,166,0.95), rgba(255,47,146,0.92));
+    color: #0b0b10;
+    font-weight: 600;
+    box-shadow: 0 10px 24px rgba(255,77,166,0.20);
+  }
+  .tab:hover { transform: translateY(-1px); color: var(--muted); }
+  .tab.active:hover { transform: translateY(-1px); }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  label {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  input, select {
+    width: 100%;
+    padding: 0.65rem 0.9rem;
+    background: rgba(9,9,12,0.62);
+    border: 1px solid var(--stroke);
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+    color: var(--text);
+    margin-bottom: 1rem;
+    outline: none;
+    font-family: var(--font-ui);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease, background 0.18s ease;
+  }
+
+  input:focus, select:focus {
+    border-color: rgba(255,77,166,0.7);
+    box-shadow: 0 0 0 4px rgba(255,77,166,0.14);
+  }
+  input::placeholder { color: rgba(242,242,246,0.36); }
+  select option { background: #0f0f14; }
+
+  /* hide the admin option from register dropdown */
+  #regRole option[value="admin"] { display: none; }
+
+  button.primary {
+    width: 100%;
+    padding: 0.75rem;
+    background: linear-gradient(135deg, var(--pink), var(--pink-2));
+    color: #0b0b10;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: var(--font-ui);
+    letter-spacing: 0.02em;
+    transition: transform 0.12s ease, filter 0.18s ease, box-shadow 0.18s ease;
+    margin-top: 0.2rem;
+    box-shadow: 0 12px 26px rgba(255,77,166,0.20);
+  }
+
+  button.primary:hover { filter: brightness(1.06) saturate(1.05); box-shadow: 0 14px 30px rgba(255,77,166,0.26); }
+  button.primary:active { transform: translateY(1px) scale(0.99); }
+  button.primary:focus-visible { outline: 2px solid rgba(255,77,166,0.95); outline-offset: 2px; }
+
+  #message {
+    margin-top: 1rem;
+    font-size: 0.85rem;
+    text-align: center;
+    min-height: 1.2em;
+    padding: 0.5rem;
+    border-radius: 8px;
+  }
+
+  #message.error { color: #ff6b6b; background: rgba(255,107,107,0.08); }
+  #message.success { color: #5ade8e; background: rgba(90,222,142,0.08); }
+
+  .admin-hint {
+    text-align: center;
+    margin-top: 1.2rem;
+    font-size: 0.78rem;
+    color: rgba(242,242,246,0.38);
+  }
+
+  .admin-hint a {
+    color: rgba(242,242,246,0.62);
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-style: dotted;
+  }
+
+  .admin-hint a:hover { color: rgba(255,77,166,0.95); }
+
+  @media (max-width: 520px) {
+    body { align-items: flex-start; padding: 1.2rem; }
+    .card { width: 100%; padding: 1.6rem; border-radius: 18px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+
+<div class="card">
+  <div class="brand">
+    <div class="brand-icon">🚗</div>
+    <h1>RideFlow</h1>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" id="tabLogin" onclick="switchTab('login')">Login</div>
+    <div class="tab" id="tabRegister" onclick="switchTab('register')">Register</div>
+  </div>
+
+  <!-- LOGIN -->
+  <div class="section active" id="loginSection">
+    <label>Email</label>
+    <input type="email" id="loginEmail" placeholder="you@example.com">
+    <label>Password</label>
+    <input type="password" id="loginPassword" placeholder="••••••••">
+    <button class="primary" onclick="login()">Login</button>
+  </div>
+
+  <!-- REGISTER (riders and drivers only) -->
+  <div class="section" id="registerSection">
+    <label>Full Name</label>
+    <input type="text" id="regName" placeholder="Your name">
+    <label>Email</label>
+    <input type="email" id="regEmail" placeholder="you@example.com">
+    <label>Phone</label>
+    <input type="text" id="regPhone" placeholder="03001234567">
+    <label>Password</label>
+    <input type="password" id="regPassword" placeholder="••••••••">
+    <label>I am a</label>
+    <select id="regRole">
+      <option value="rider">Rider</option>
+      <option value="driver">Driver</option>
+    </select>
+    <button class="primary" onclick="register()">Create Account</button>
+  </div>
+
+  <p id="message"></p>
+
+  <div class="admin-hint">
+    Admin? <a onclick="fillAdminHint()">Use your credentials to login above.</a>
+  </div>
+</div>
+
+<script>
+  // redirect if already logged in
+  const existing = sessionStorage.getItem('user');
+  if (existing) {
+    const u = JSON.parse(existing);
+    redirectByRole(u.role, u.user_id);
+  }
+
+  function switchTab(tab) {
+    document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
+    document.getElementById('tabRegister').classList.toggle('active', tab === 'register');
+    document.getElementById('loginSection').classList.toggle('active', tab === 'login');
+    document.getElementById('registerSection').classList.toggle('active', tab === 'register');
+    setMsg('', '');
+  }
+
+  function setMsg(text, type) {
+    const el = document.getElementById('message');
+    el.innerText = text;
+    el.className = type; // 'error' | 'success' | ''
+  }
+
+  function fillAdminHint() {
+    document.getElementById('loginEmail').value = 'admin@rideflow.com';
+    document.getElementById('loginPassword').focus();
+    setMsg('Enter the admin password to continue.', '');
+  }
+
+  async function login() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    if (!email || !password) { setMsg('Please fill in all fields.', 'error'); return; }
+
+    try {
+      const res = await fetch('/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        sessionStorage.setItem('user', JSON.stringify(data.user));
+        setMsg('Logging you in...', 'success');
+        // drivers need extra check: do they have a driver profile yet?
+        if (data.user.role === 'driver') {
+          const check = await fetch('/drivers/check/' + data.user.user_id);
+          const checkData = await check.json();
+          if (!checkData.exists) {
+            window.location.href = '/driver_register.html';
+            return;
+          }
+          // store driver_id too for easy access
+          sessionStorage.setItem('driver_id', checkData.driver_id);
+        }
+        redirectByRole(data.user.role, data.user.user_id);
+      } else {
+        setMsg(data.message, 'error');
+      }
+    } catch (e) {
+      setMsg('Connection error. Is the server running?', 'error');
+    }
+  }
+
+  async function register() {
+    const full_name = document.getElementById('regName').value.trim();
+    const email = document.getElementById('regEmail').value.trim();
+    const phone = document.getElementById('regPhone').value.trim();
+    const password = document.getElementById('regPassword').value;
+    const role = document.getElementById('regRole').value;
+
+    if (!full_name || !email || !phone || !password) {
+      setMsg('Please fill in all fields.', 'error'); return;
+    }
+
+    try {
+      const res = await fetch('/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ full_name, email, phone, password, role })
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        setMsg('Account created! You can now log in.', 'success');
+        // auto-switch to login after register
+        setTimeout(() => {
+          document.getElementById('loginEmail').value = email;
+          switchTab('login');
+        }, 1200);
+      } else {
+        // friendlier duplicate messages
+        let msg = data.message;
+        if (msg.includes('email')) msg = 'This email is already registered.';
+        else if (msg.includes('phone')) msg = 'This phone number is already registered.';
+        setMsg(msg, 'error');
+      }
+    } catch (e) {
+      setMsg('Connection error. Is the server running?', 'error');
+    }
+  }
+
+  function redirectByRole(role, user_id) {
+    if (role === 'rider') window.location.href = '/rider.html';
+    else if (role === 'driver') window.location.href = '/driver.html';
+    else if (role === 'admin') window.location.href = '/admin.html';
+  }
+</script>
+</body>
+</html>

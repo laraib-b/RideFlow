@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RideFlow - Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root{
+    color-scheme: dark;
+    --font-display: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --font-ui: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --bg-0:#07070a;
+    --bg-1:#0b0b10;
+    --panel:rgba(20,20,26,0.78);
+    --panel-2:rgba(14,14,18,0.72);
+    --stroke:rgba(255,255,255,0.10);
+    --stroke-2:rgba(255,255,255,0.16);
+    --text:#f2f2f6;
+    --muted:rgba(242,242,246,0.68);
+    --muted-2:rgba(242,242,246,0.48);
+    --pink:#ff4da6;
+    --pink-2:#ff2f92;
+    --pink-soft:rgba(255,77,166,0.16);
+    --shadow:0 22px 64px rgba(0,0,0,0.60);
+    --radius:16px;
+    --radius-sm:12px;
+  }
+
+  body {
+    font-family: var(--font-ui);
+    background:
+      radial-gradient(1200px 740px at 16% 8%, rgba(255,77,166,0.14), transparent 56%),
+      radial-gradient(900px 560px at 92% 0%, rgba(255,47,146,0.10), transparent 55%),
+      linear-gradient(180deg, var(--bg-0), var(--bg-1));
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── NAVBAR ── */
+  .navbar {
+    background: rgba(12,12,16,0.62);
+    border-bottom: 1px solid var(--stroke);
+    padding: 0 2rem; height: 62px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+    backdrop-filter: blur(10px);
+  }
+  .brand { display: flex; align-items: center; gap: 0.6rem; }
+  .brand-icon {
+    width: 34px; height: 34px;
+    background: linear-gradient(135deg, var(--pink), var(--pink-2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.9rem;
+    box-shadow: 0 12px 28px rgba(255,77,166,0.22);
+  }
+  .brand h2 { font-family: var(--font-display); font-size: 1.12rem; font-weight: 700; color: var(--text); letter-spacing: -0.6px; }
+  .brand .badge-admin {
+    background: rgba(255,77,166,0.14);
+    color: rgba(255,77,166,0.95);
+    font-size: 0.7rem; font-weight: 800;
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255,77,166,0.20);
+  }
+  .btn-logout {
+    padding: 0.45rem 0.95rem;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--stroke);
+    color: var(--muted);
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-family: var(--font-ui);
+    transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+  .btn-logout:hover { border-color: var(--stroke-2); background: rgba(255,255,255,0.05); color: var(--text); transform: translateY(-1px); }
+  .btn-logout:active { transform: translateY(0px) scale(0.99); }
+
+  /* ── SIDEBAR + CONTENT ── */
+  .layout { display: flex; min-height: calc(100vh - 58px); }
+
+  .sidebar {
+    width: 200px; flex-shrink: 0;
+    background: rgba(12,12,16,0.55);
+    border-right: 1px solid var(--stroke);
+    padding: 1.5rem 0;
+    position: sticky;
+    top: 62px;
+    height: calc(100vh - 62px);
+    overflow-y: auto;
+    backdrop-filter: blur(10px);
+  }
+
+  .sidebar-label {
+    font-size: 0.68rem; color: rgba(242,242,246,0.40); font-weight: 800;
+    letter-spacing: 1px; text-transform: uppercase;
+    padding: 0 1.2rem; margin-bottom: 0.5rem; margin-top: 1rem;
+  }
+  .sidebar-label:first-child { margin-top: 0; }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 0.6rem;
+    padding: 0.68rem 1.2rem;
+    font-size: 0.86rem;
+    color: var(--muted-2);
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+    border-left: 2px solid transparent;
+    font-weight: 650;
+  }
+  .nav-item:hover { color: var(--text); background: rgba(255,255,255,0.04); transform: translateX(1px); }
+  .nav-item.active { color: rgba(255,77,166,0.95); border-left-color: rgba(255,77,166,0.95); background: rgba(255,77,166,0.08); }
+  .nav-item .nav-icon { font-size: 0.95rem; width: 18px; text-align: center; }
+
+  /* ── MAIN ── */
+  .main { flex: 1; padding: 2rem; overflow-y: auto; }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .page-title {
+    font-family: var(--font-display);
+    font-size: 1.5rem; font-weight: 850; color: var(--text);
+    margin-bottom: 1.5rem;
+    letter-spacing: -0.4px;
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: linear-gradient(180deg, rgba(24,24,32,0.76), rgba(14,14,20,0.68));
+    border: 1px solid var(--stroke);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1.2rem;
+    box-shadow: 0 16px 48px rgba(0,0,0,0.45);
+    backdrop-filter: blur(10px);
+  }
+  .card-title {
+    font-size: 0.92rem; font-weight: 750; color: rgba(242,242,246,0.86);
+    margin-bottom: 1.1rem;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  label { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 0.35rem; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; }
+
+  input, select {
+    padding: 0.62rem 0.9rem;
+    background: rgba(9,9,12,0.62);
+    border: 1px solid var(--stroke);
+    border-radius: var(--radius-sm);
+    font-size: 0.88rem;
+    color: var(--text);
+    outline: none;
+    font-family: var(--font-ui);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+  }
+  input:focus, select:focus { border-color: rgba(255,77,166,0.7); box-shadow: 0 0 0 4px rgba(255,77,166,0.14); }
+  input::placeholder { color: rgba(242,242,246,0.36); }
+  select option { background: #0f0f14; }
+  input { margin-right: 0.5rem; margin-bottom: 0; }
+
+  .inline-form { display: flex; align-items: flex-end; gap: 0.5rem; flex-wrap: wrap; }
+  .inline-form > div { display: flex; flex-direction: column; gap: 0.3rem; }
+
+  /* ── BUTTONS ── */
+  .btn {
+    padding: 0.62rem 1.05rem;
+    border: none;
+    border-radius: 12px;
+    font-size: 0.86rem;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: var(--font-ui);
+    letter-spacing: 0.02em;
+    transition: transform 0.12s ease, filter 0.18s ease, box-shadow 0.18s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    white-space: nowrap;
+  }
+  .btn:active { transform: translateY(1px) scale(0.99); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--pink), var(--pink-2));
+    color: #0b0b10;
+    box-shadow: 0 14px 30px rgba(255,77,166,0.20);
+  }
+  .btn-primary:hover { filter: brightness(1.06) saturate(1.05); box-shadow: 0 16px 34px rgba(255,77,166,0.26); }
+  .btn-ghost { background: rgba(255,255,255,0.04); color: var(--muted); border: 1px solid var(--stroke); }
+  .btn-ghost:hover { background: rgba(255,255,255,0.06); border-color: var(--stroke-2); color: var(--text); }
+  .btn-green { background: rgba(90,222,142,0.15); color: #5ade8e; border: 1px solid rgba(90,222,142,0.2); }
+  .btn-red   { background: rgba(255,107,107,0.12); color: #ff6b6b; border: 1px solid rgba(255,107,107,0.2); }
+  .btn-sm { padding: 0.3rem 0.65rem; font-size: 0.76rem; border-radius: 6px; }
+
+  /* ── MSG ── */
+  .msg { margin-top: 0.8rem; font-size: 0.82rem; padding: 0.45rem 0.8rem; border-radius: 8px; display: none; }
+  .msg.show { display: block; }
+  .msg.success { color: #5ade8e; background: rgba(90,222,142,0.08); border: 1px solid rgba(90,222,142,0.15); }
+  .msg.error   { color: #ff6b6b; background: rgba(255,107,107,0.08); border: 1px solid rgba(255,107,107,0.15); }
+
+  /* ── TABLE ── */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  th {
+    text-align: left;
+    color: rgba(242,242,246,0.52);
+    font-weight: 650;
+    padding: 0.65rem 0.75rem;
+    border-bottom: 1px solid rgba(255,255,255,0.10);
+    white-space: nowrap;
+  }
+  td {
+    padding: 0.78rem 0.75rem;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    color: rgba(242,242,246,0.78);
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,77,166,0.045); }
+
+  .badge { display: inline-block; padding: 0.18rem 0.5rem; border-radius: 20px; font-size: 0.71rem; font-weight: 600; }
+  .badge-active    { background: rgba(90,222,142,0.12); color: #5ade8e; }
+  .badge-suspended { background: rgba(255,107,107,0.12); color: #ff6b6b; }
+  .badge-deleted   { background: rgba(100,100,100,0.15); color: #666; }
+  .badge-verified  { background: rgba(90,222,142,0.12); color: #5ade8e; }
+  .badge-pending   { background: rgba(255,77,166,0.14); color: rgba(255,77,166,0.95); border: 1px solid rgba(255,77,166,0.18); }
+  .badge-rejected  { background: rgba(255,107,107,0.12); color: #ff6b6b; }
+  .badge-requested { background: rgba(100,100,255,0.12); color: #8a8aff; }
+  .badge-assigned  { background: rgba(255,77,166,0.14); color: rgba(255,77,166,0.95); border: 1px solid rgba(255,77,166,0.18); }
+  .badge-ongoing   { background: rgba(255,77,166,0.12); color: rgba(255,120,196,0.95); border: 1px solid rgba(255,77,166,0.16); }
+  .badge-completed { background: rgba(90,222,142,0.12); color: #5ade8e; }
+  .badge-cancelled { background: rgba(255,107,107,0.12); color: #ff6b6b; }
+  .badge-open      { background: rgba(255,107,107,0.12); color: #ff6b6b; }
+  .badge-in_progress { background: rgba(255,77,166,0.14); color: rgba(255,77,166,0.95); border: 1px solid rgba(255,77,166,0.18); }
+  .badge-resolved  { background: rgba(90,222,142,0.12); color: #5ade8e; }
+  .badge-closed    { background: rgba(100,100,100,0.15); color: #666; }
+  .badge-rider  { background: rgba(138,138,255,0.12); color: #8a8aff; }
+  .badge-driver { background: rgba(90,222,142,0.12); color: #5ade8e; }
+  .badge-admin  { background: rgba(255,77,166,0.14); color: rgba(255,77,166,0.95); border: 1px solid rgba(255,77,166,0.18); }
+
+  .empty { text-align: center; padding: 2rem; color: #444; font-size: 0.85rem; }
+
+  .action-btns { display: flex; gap: 0.4rem; }
+
+  /* ── OVERVIEW STATS ── */
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+  .stat-card {
+    background: linear-gradient(180deg, rgba(24,24,32,0.76), rgba(14,14,20,0.68));
+    border: 1px solid var(--stroke);
+    border-radius: 14px;
+    padding: 1.2rem;
+    box-shadow: 0 14px 40px rgba(0,0,0,0.42);
+    backdrop-filter: blur(10px);
+  }
+  .stat-label { font-size: 0.73rem; color: rgba(242,242,246,0.52); font-weight: 650; margin-bottom: 0.4rem; letter-spacing: 0.2px; }
+  .stat-value { font-family: var(--font-display); font-size: 1.9rem; font-weight: 700; color: var(--text); letter-spacing: -0.6px; }
+
+  @media (max-width: 1100px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 900px) {
+    .navbar { padding: 0 1rem; }
+    .layout { flex-direction: column; }
+    .sidebar {
+      width: 100%;
+      height: auto;
+      position: sticky;
+      top: 62px;
+      border-right: none;
+      border-bottom: 1px solid var(--stroke);
+      padding: 0.6rem 0.6rem;
+      display: flex;
+      gap: 0.6rem;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x mandatory;
+    }
+    .sidebar-label { display: none; }
+    .nav-item {
+      border-left: none;
+      border-bottom: 2px solid transparent;
+      padding: 0.7rem 0.9rem;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.03);
+      scroll-snap-align: start;
+      white-space: nowrap;
+    }
+    .nav-item.active {
+      border-bottom-color: rgba(255,77,166,0.95);
+      background: rgba(255,77,166,0.10);
+    }
+    .main { padding: 1.2rem 1rem; }
+  }
+
+  @media (max-width: 560px) {
+    .stats-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="navbar">
+  <div class="brand">
+    <div class="brand-icon">⚙️</div>
+    <h2>RideFlow</h2>
+    <span class="badge-admin">ADMIN</span>
+  </div>
+  <button class="btn-logout" onclick="logout()">Logout</button>
+</div>
+
+<div class="layout">
+
+  <!-- ── SIDEBAR ── -->
+  <div class="sidebar">
+    <div class="sidebar-label">Overview</div>
+    <div class="nav-item active" onclick="showPage('overview', this)">
+      <span class="nav-icon">📊</span> Dashboard
+    </div>
+
+    <div class="sidebar-label">Management</div>
+    <div class="nav-item" onclick="showPage('users', this)">
+      <span class="nav-icon">👥</span> Users
+    </div>
+    <div class="nav-item" onclick="showPage('drivers', this)">
+      <span class="nav-icon">🚗</span> Drivers
+    </div>
+    <div class="nav-item" onclick="showPage('vehicles', this)">
+      <span class="nav-icon">🚙</span> Vehicles
+    </div>
+    <div class="nav-item" onclick="showPage('rides', this)">
+      <span class="nav-icon">🛣️</span> Rides
+    </div>
+    <div class="nav-item" onclick="showPage('fareRules', this)">
+      <span class="nav-icon">💸</span> Fare Rules
+    </div>
+
+    <div class="sidebar-label">Support</div>
+    <div class="nav-item" onclick="showPage('complaints', this)">
+      <span class="nav-icon">📣</span> Complaints
+    </div>
+
+    <div class="sidebar-label">Analytics</div>
+    <div class="nav-item" onclick="showPage('reports', this)">
+      <span class="nav-icon">📈</span> Reports
+    </div>
+  </div>
+
+  <!-- ── MAIN ── -->
+  <div class="main">
+
+    <!-- OVERVIEW -->
+    <div class="page active" id="overviewPage">
+      <div class="page-title">Dashboard Overview</div>
+
+      <div class="card" id="alertsBanner" style="display:none;border-color:rgba(255,107,107,0.35)">
+        <div class="card-title" style="color:#ff6b6b">
+          ⚠️ Admin Alerts
+          <button class="btn btn-ghost btn-sm" onclick="loadAlerts()">↻ Refresh</button>
+        </div>
+        <div id="alertsList"></div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Users</div>
+          <div class="stat-value" id="ovUsers">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Drivers</div>
+          <div class="stat-value" id="ovDrivers">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Rides</div>
+          <div class="stat-value" id="ovRides">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Open Complaints</div>
+          <div class="stat-value" id="ovComplaints">—</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Recent Rides</div>
+        <div class="table-wrap">
+          <table id="ovRidesTable">
+            <thead><tr><th>ID</th><th>Rider</th><th>Driver</th><th>From</th><th>To</th><th>Fare</th><th>Status</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div class="page" id="usersPage">
+      <div class="page-title">User Management</div>
+
+      <div class="card">
+        <div class="card-title">
+          All Users
+          <button class="btn btn-ghost btn-sm" onclick="loadUsers()">↻ Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table id="usersTable">
+            <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- DRIVERS -->
+    <div class="page" id="driversPage">
+      <div class="page-title">Driver Management</div>
+
+      <div class="card">
+        <div class="card-title">Verify / Reject Driver</div>
+        <div class="inline-form">
+          <div><label>Driver ID</label><input type="number" id="verifyDriverId" placeholder="e.g. 1" style="width:110px"></div>
+          <div>
+            <label>Status</label>
+            <select id="verifyStatus" style="width:130px">
+              <option value="verified">Verified</option>
+              <option value="rejected">Rejected</option>
+              <option value="pending">Pending</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" onclick="verifyDriver()">Update</button>
+        </div>
+        <div class="msg" id="verifyMsg"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          All Drivers
+          <button class="btn btn-ghost btn-sm" onclick="loadDrivers()">↻ Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table id="driversTable">
+            <thead><tr><th>D.ID</th><th>Name</th><th>Email</th><th>License</th><th>CNIC</th><th>Verified</th><th>Avail.</th><th>Trips</th><th>Rating</th><th>Wallet</th><th>Flag</th><th>Actions</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- VEHICLES -->
+    <div class="page" id="vehiclesPage">
+      <div class="page-title">Vehicle Management</div>
+
+      <div class="card">
+        <div class="card-title">Verify / Reject Vehicle</div>
+        <div class="inline-form">
+          <div><label>Vehicle ID</label><input type="number" id="verifyVehicleId" placeholder="e.g. 1" style="width:110px"></div>
+          <div>
+            <label>Status</label>
+            <select id="verifyVehicleStatus" style="width:130px">
+              <option value="verified">Verified</option>
+              <option value="rejected">Rejected</option>
+              <option value="pending">Pending</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" onclick="verifyVehicle()">Update</button>
+        </div>
+        <div class="msg" id="verifyVehicleMsg"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          All Vehicles
+          <button class="btn btn-ghost btn-sm" onclick="loadVehicles()">↻ Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table id="vehiclesTable">
+            <thead><tr><th>V.ID</th><th>Driver</th><th>Plate</th><th>Type</th><th>Make</th><th>Model</th><th>Year</th><th>Color</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIDES -->
+    <div class="page" id="ridesPage">
+      <div class="page-title">All Rides</div>
+
+      <div class="card">
+        <div class="card-title">
+          Ride List
+          <button class="btn btn-ghost btn-sm" onclick="loadRides()">↻ Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table id="ridesTable">
+            <thead><tr><th>ID</th><th>Rider</th><th>Driver</th><th>From</th><th>To</th><th>Fare</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- FARE RULES -->
+    <div class="page" id="fareRulesPage">
+      <div class="page-title">Fare Rules</div>
+
+      <div class="card">
+        <div class="card-title">
+          Add or Update Fare Rule
+        </div>
+        <p style="color:var(--muted-2);font-size:0.82rem;margin-bottom:1rem">
+          Each city can have only one fare rule. If the city already exists, this form updates it; otherwise it creates a new rule.
+        </p>
+        <div class="inline-form">
+          <div><label>City</label><input type="text" id="frCity" placeholder="e.g. Lahore" style="width:140px"></div>
+          <div><label>Base Fare (Rs.)</label><input type="number" id="frBase" placeholder="50" step="0.01" style="width:120px"></div>
+          <div><label>Per Km (Rs.)</label><input type="number" id="frPerKm" placeholder="25" step="0.01" style="width:110px"></div>
+          <div><label>Per Min (Rs.)</label><input type="number" id="frPerMin" placeholder="3" step="0.01" style="width:110px"></div>
+          <div><label>Surge ×</label><input type="number" id="frSurge" placeholder="1.5" step="0.01" min="1" style="width:90px"></div>
+          <div><label>Peak Start</label><input type="time" id="frPeakStart" style="width:120px"></div>
+          <div><label>Peak End</label><input type="time" id="frPeakEnd" style="width:120px"></div>
+          <button class="btn btn-primary" onclick="createFareRule()">Save Rule</button>
+        </div>
+        <div class="msg" id="frCreateMsg"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          Active Fare Rules
+          <button class="btn btn-ghost btn-sm" onclick="loadFareRules()">↻ Refresh</button>
+        </div>
+        <p style="color:var(--muted-2);font-size:0.82rem;margin-bottom:1rem">
+          Edit any field inline and click Save. Changes apply to all <i>new</i> ride requests in that city.
+        </p>
+        <div class="msg" id="frUpdateMsg"></div>
+        <div class="table-wrap">
+          <table id="fareRulesTable">
+            <thead><tr><th>ID</th><th>City</th><th>Base Fare</th><th>Per Km</th><th>Per Min</th><th>Surge ×</th><th>Peak Start</th><th>Peak End</th><th>Actions</th></tr></thead>
+            <tbody><tr><td colspan="9" class="empty">Click Refresh to load rules</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMPLAINTS -->
+    <div class="page" id="complaintsPage">
+      <div class="page-title">Complaint Management</div>
+
+      <div class="card">
+        <div class="card-title">Update Complaint Status</div>
+        <div class="inline-form">
+          <div><label>Complaint ID</label><input type="number" id="complaintId" placeholder="e.g. 1" style="width:120px"></div>
+          <div>
+            <label>Status</label>
+            <select id="complaintStatus" style="width:140px">
+              <option value="in_progress">In Progress</option>
+              <option value="resolved">Resolved</option>
+              <option value="closed">Closed</option>
+              <option value="open">Re-open</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" onclick="updateComplaint()">Update</button>
+        </div>
+        <div class="msg" id="complaintMsg"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          All Complaints
+          <button class="btn btn-ghost btn-sm" onclick="loadComplaints()">↻ Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table id="complaintsTable">
+            <thead><tr><th>ID</th><th>Filed By</th><th>Ride ID</th><th>Description</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPORTS -->
+    <div class="page" id="reportsPage">
+      <div class="page-title">Analytics & Reports</div>
+
+      <div class="card">
+        <div class="card-title">
+          Revenue by City
+          <button class="btn btn-ghost btn-sm" onclick="loadRevenueReport()">↻ Load</button>
+        </div>
+        <div class="table-wrap">
+          <table id="revenueTable">
+            <thead><tr><th>City</th><th>Net Revenue (Rs.)</th><th>Total Payments</th></tr></thead>
+            <tbody><tr><td colspan="3" class="empty">Click Load to fetch data</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          Low-Rated Drivers (avg &lt; 3.5 ★)
+          <button class="btn btn-ghost btn-sm" onclick="loadLowRatedDrivers()">↻ Load</button>
+        </div>
+        <div class="table-wrap">
+          <table id="lowRatedTable">
+            <thead><tr><th>Driver ID</th><th>Name</th><th>Avg Score</th><th>Total Ratings</th></tr></thead>
+            <tbody><tr><td colspan="4" class="empty">Click Load to fetch data</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          Rider Activity (Left Join — all riders including those with no rides)
+          <button class="btn btn-ghost btn-sm" onclick="loadRidersActivity()">↻ Load</button>
+        </div>
+        <div class="table-wrap">
+          <table id="ridersActivityTable">
+            <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Status</th><th>Total Rides</th><th>Completed</th></tr></thead>
+            <tbody><tr><td colspan="6" class="empty">Click Load to fetch data</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          Completed Trip Report (Inner Join)
+          <button class="btn btn-ghost btn-sm" onclick="loadTripsReport()">↻ Load</button>
+        </div>
+        <div class="table-wrap">
+          <table id="tripsReportTable">
+            <thead><tr><th>ID</th><th>Rider</th><th>Driver</th><th>Vehicle</th><th>From</th><th>To</th><th>Fare</th><th>Dist km</th><th>Min</th></tr></thead>
+            <tbody><tr><td colspan="9" class="empty">Click Load to fetch data</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          Top Rated Drivers (avg &gt; 4.5 ★)
+          <button class="btn btn-ghost btn-sm" onclick="loadTopDrivers()">↻ Load</button>
+        </div>
+        <div class="table-wrap">
+          <table id="topDriversTable">
+            <thead><tr><th>Driver ID</th><th>Name</th><th>Rating</th><th>Total Trips</th><th>Verified</th></tr></thead>
+            <tbody><tr><td colspan="5" class="empty">Click Load to fetch data</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          Promo Code Usage per Ride (Payments × Promo Codes Join)
+          <button class="btn btn-ghost btn-sm" onclick="loadPromoUsage()">↻ Load</button>
+        </div>
+        <div class="table-wrap">
+          <table id="promoUsageTable">
+            <thead><tr><th>Payment ID</th><th>Ride ID</th><th>Promo Code</th><th>Discount %</th><th>Discount Applied (Rs.)</th><th>Amount Paid (Rs.)</th><th>Date</th></tr></thead>
+            <tbody><tr><td colspan="7" class="empty">Click Load to fetch data</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const user = JSON.parse(sessionStorage.getItem('user'));
+  if (!user || user.role !== 'admin') window.location.href = '/index.html';
+
+  // ── NAV ──
+  function showPage(name, el) {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById(name + 'Page').classList.add('active');
+    // auto-load
+    const loaders = {
+      overview: loadOverview, users: loadUsers, drivers: loadDrivers,
+      vehicles: loadVehicles, rides: loadRides, fareRules: loadFareRules,
+      complaints: loadComplaints, reports: () => {}
+    };
+    if (loaders[name]) loaders[name]();
+  }
+
+  function showMsg(id, text, type) {
+    const el = document.getElementById(id);
+    el.innerText = text; el.className = 'msg show ' + type;
+    setTimeout(() => el.className = 'msg', 3000);
+  }
+
+  function badge(val, type) {
+    return `<span class="badge badge-${val.replace(' ', '_')}">${val}</span>`;
+  }
+
+  // ── OVERVIEW ──
+  async function loadOverview() {
+    loadAlerts();
+    try {
+      const [uRes, dRes, rRes, cRes] = await Promise.all([
+        fetch('/users'), fetch('/drivers'), fetch('/rides'), fetch('/complaints')
+      ]);
+      const [uD, dD, rD, cD] = await Promise.all([uRes.json(), dRes.json(), rRes.json(), cRes.json()]);
+
+      document.getElementById('ovUsers').innerText = uD.users?.length ?? '—';
+      document.getElementById('ovDrivers').innerText = dD.drivers?.length ?? '—';
+      document.getElementById('ovRides').innerText = rD.rides?.length ?? '—';
+      const openComplaints = cD.complaints?.filter(c => c.status === 'open').length ?? '—';
+      document.getElementById('ovComplaints').innerText = openComplaints;
+
+      // recent rides (last 5)
+      const tbody = document.querySelector('#ovRidesTable tbody');
+      tbody.innerHTML = '';
+      const rides = (rD.rides || []).slice(0, 5);
+      if (rides.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="empty">No rides yet</td></tr>`; return;
+      }
+      rides.forEach(r => {
+        const date = r.created_at ? new Date(r.created_at).toLocaleDateString() : '—';
+        tbody.innerHTML += `
+          <tr>
+            <td>#${r.ride_id}</td>
+            <td>${r.rider_name}</td>
+            <td>${r.driver_name || '—'}</td>
+            <td>${r.pickup}</td>
+            <td>${r.dropoff}</td>
+            <td>${r.fare ? 'Rs. ' + parseFloat(r.fare).toFixed(0) : '—'}</td>
+            <td>${badge(r.ride_status)}</td>
+          </tr>`;
+      });
+    } catch (e) { console.error(e); }
+  }
+
+  // ── USERS ──
+  async function loadUsers() {
+    try {
+      const res = await fetch('/users');
+      const data = await res.json();
+      const tbody = document.querySelector('#usersTable tbody');
+      tbody.innerHTML = '';
+      if (!data.users?.length) { tbody.innerHTML = `<tr><td colspan="7" class="empty">No users</td></tr>`; return; }
+      data.users.forEach(u => {
+        tbody.innerHTML += `
+          <tr>
+            <td>${u.user_id}</td>
+            <td>${u.full_name}</td>
+            <td style="color:#777">${u.email}</td>
+            <td style="color:#777">${u.phone}</td>
+            <td>${badge(u.role)}</td>
+            <td>${badge(u.account_status)}</td>
+            <td>
+              <div class="action-btns">
+                ${u.account_status === 'active'
+                  ? `<button class="btn btn-red btn-sm" onclick="setUserStatus(${u.user_id}, 'suspended')">Suspend</button>`
+                  : `<button class="btn btn-green btn-sm" onclick="setUserStatus(${u.user_id}, 'active')">Activate</button>`
+                }
+              </div>
+            </td>
+          </tr>`;
+      });
+    } catch (e) { console.error(e); }
+  }
+
+  async function setUserStatus(user_id, account_status) {
+    try {
+      const res = await fetch('/users/status', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_id, account_status })
+      });
+      const data = await res.json();
+      if (data.success) loadUsers();
+    } catch (e) { console.error(e); }
+  }
+
+  // ── DRIVERS ──
+  async function loadDrivers() {
+    try {
+      const res = await fetch('/drivers');
+      const data = await res.json();
+      const tbody = document.querySelector('#driversTable tbody');
+      tbody.innerHTML = '';
+      if (!data.drivers?.length) { tbody.innerHTML = `<tr><td colspan="12" class="empty">No drivers</td></tr>`; return; }
+      data.drivers.forEach(d => {
+        const flagCell = d.flagged
+          ? `<span class="badge badge-rejected">⚠ flagged</span>
+             <button class="btn btn-ghost btn-sm" style="margin-left:0.3rem" onclick="clearDriverFlag(${d.driver_id})">Clear</button>`
+          : '<span style="color:#444">—</span>';
+        tbody.innerHTML += `
+          <tr style="${d.flagged ? 'background:rgba(255,107,107,0.04)' : ''}">
+            <td>${d.driver_id}</td>
+            <td>${d.full_name}</td>
+            <td style="color:#777;font-size:0.78rem">${d.email}</td>
+            <td style="color:#777">${d.license_number}</td>
+            <td style="color:#777">${d.cnic}</td>
+            <td>${badge(d.verification_status)}</td>
+            <td>${d.availability_status}</td>
+            <td>${d.total_trips}</td>
+            <td>${d.avg_rating > 0 ? '⭐ ' + parseFloat(d.avg_rating).toFixed(1) : '—'}</td>
+            <td>Rs. ${parseFloat(d.wallet_balance).toFixed(0)}</td>
+            <td>${flagCell}</td>
+            <td>
+              <div class="action-btns">
+                <button class="btn btn-green btn-sm" onclick="quickVerifyDriver(${d.driver_id}, 'verified')">✓</button>
+                <button class="btn btn-red btn-sm" onclick="quickVerifyDriver(${d.driver_id}, 'rejected')">✗</button>
+              </div>
+            </td>
+          </tr>`;
+      });
+    } catch (e) { console.error(e); }
+  }
+
+  async function verifyDriver() {
+    const driver_id = parseInt(document.getElementById('verifyDriverId').value);
+    const verification_status = document.getElementById('verifyStatus').value;
+    if (!driver_id) { showMsg('verifyMsg', 'Enter a driver ID.', 'error'); return; }
+    await quickVerifyDriver(driver_id, verification_status);
+    showMsg('verifyMsg', 'Driver verification updated.', 'success');
+  }
+
+  async function quickVerifyDriver(driver_id, verification_status) {
+    try {
+      await fetch('/drivers/verify', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ driver_id, verification_status })
+      });
+      loadDrivers();
+    } catch (e) { console.error(e); }
+  }
+
+  async function clearDriverFlag(driver_id) {
+    try {
+      await fetch('/drivers/clear-flag', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ driver_id })
+      });
+      loadDrivers();
+    } catch (e) { console.error(e); }
+  }
+
+  // ── ALERTS ──
+  async function loadAlerts() {
+    try {
+      const res = await fetch('/admin-alerts?unread=1');
+      const data = await res.json();
+      const banner = document.getElementById('alertsBanner');
+      const list = document.getElementById('alertsList');
+      if (!data.alerts?.length) {
+        banner.style.display = 'none';
+        return;
+      }
+      banner.style.display = 'block';
+      list.innerHTML = data.alerts.map(a => {
+        const date = a.created_at ? new Date(a.created_at).toLocaleString() : '';
+        return `<div style="padding:0.6rem 0.8rem;background:rgba(255,107,107,0.06);border:1px solid rgba(255,107,107,0.18);border-radius:10px;margin-bottom:0.5rem;display:flex;justify-content:space-between;align-items:center;gap:0.5rem">
+          <div style="font-size:0.85rem">
+            <span class="badge badge-rejected" style="margin-right:0.4rem">${a.alert_type}</span>
+            ${a.message}
+            <div style="color:#666;font-size:0.74rem;margin-top:0.2rem">${date}</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="dismissAlert(${a.alert_id})">Mark read</button>
+        </div>`;
+      }).join('');
+    } catch (e) { console.error(e); }
+  }
+
+  async function dismissAlert(alert_id) {
+    try {
+      await fetch('/admin-alerts/read', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ alert_id })
+      });
+      loadAlerts();
+    } catch (e) { console.error(e); }
+  }
+
+  // ── VEHICLES ──
+  async function loadVehicles() {
+    try {
+      const res = await fetch('/vehicles');
+      const data = await res.json();
+      const tbody = document.querySelector('#vehiclesTable tbody');
+      tbody.innerHTML = '';
+      if (!data.vehicles?.length) { tbody.innerHTML = `<tr><td colspan="10" class="empty">No vehicles</td></tr>`; return; }
+      data.vehicles.forEach(v => {
+        tbody.innerHTML += `
+          <tr>
+            <td>${v.vehicle_id}</td>
+            <td>${v.driver_name}</td>
+            <td>${v.license_plate}</td>
+            <td>${v.vehicle_type}</td>
+            <td>${v.make}</td>
+            <td>${v.model}</td>
+            <td>${v.year}</td>
+            <td>${v.color || '—'}</td>
+            <td>${badge(v.verification_status)}</td>
+            <td>
+              <div class="action-btns">
+                <button class="btn btn-green btn-sm" onclick="quickVerifyVehicle(${v.vehicle_id}, 'verified')">✓</button>
+                <button class="btn btn-red btn-sm" onclick="quickVerifyVehicle(${v.vehicle_id}, 'rejected')">✗</button>
+              </div>
+            </td>
+          </tr>`;
+      });
+    } catch (e) { console.error(e); }
+  }
+
+  async function verifyVehicle() {
+    const vehicle_id = parseInt(document.getElementById('verifyVehicleId').value);
+    const verification_status = document.getElementById('verifyVehicleStatus').value;
+    if (!vehicle_id) { showMsg('verifyVehicleMsg', 'Enter a vehicle ID.', 'error'); return; }
+    await quickVerifyVehicle(vehicle_id, verification_status);
+    showMsg('verifyVehicleMsg', 'Vehicle verification updated.', 'success');
+  }
+
+  async function quickVerifyVehicle(vehicle_id, verification_status) {
+    try {
+      await fetch('/vehicles/verify', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ vehicle_id, verification_status })
+      });
+      loadVehicles();
+    } catch (e) { console.error(e); }
+  }
+
+  // ── RIDES ──
+  async function loadRides() {
+    try {
+      const res = await fetch('/rides');
+      const data = await res.json();
+      const tbody = document.querySelector('#ridesTable tbody');
+      tbody.innerHTML = '';
+      if (!data.rides?.length) { tbody.innerHTML = `<tr><td colspan="8" class="empty">No rides</td></tr>`; return; }
+      data.rides.forEach(r => {
+        const date = r.created_at ? new Date(r.created_at).toLocaleDateString() : '—';
+        tbody.innerHTML += `
+          <tr>
+            <td>#${r.ride_id}</td>
+            <td>${r.rider_name}</td>
+            <td>${r.driver_name || '—'}</td>
+            <td>${r.pickup}</td>
+            <td>${r.dropoff}</td>
+            <td>${r.fare ? 'Rs. ' + parseFloat(r.fare).toFixed(0) : '—'}</td>
+            <td>${badge(r.ride_status)}</td>
+            <td>${date}</td>
+          </tr>`;
+      });
+    } catch (e) { console.error(e); }
+  }
+
+  // ── COMPLAINTS ──
+  async function loadComplaints() {
+    try {
+      const res = await fetch('/complaints');
+      const data = await res.json();
+      const tbody = document.querySelector('#complaintsTable tbody');
+      tbody.innerHTML = '';
+      if (!data.complaints?.length) { tbody.innerHTML = `<tr><td colspan="7" class="empty">No complaints</td></tr>`; return; }
+      data.complaints.forEach(c => {
+        const date = c.filed_at ? new Date(c.filed_at).toLocaleDateString() : '—';
+        tbody.innerHTML += `
+          <tr>
+            <td>#${c.complaint_id}</td>
+            <td>${c.filed_by_name || c.filed_by}</td>
+            <td>#${c.ride_id}</td>
+            <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${c.description}">${c.description}</td>
+            <td>${badge(c.status)}</td>
+            <td>${date}</td>
+            <td>
+              <div class="action-btns">
+                <button class="btn btn-green btn-sm" onclick="setComplaintStatus(${c.complaint_id}, 'resolved')">Resolve</button>
+                <button class="btn btn-ghost btn-sm" onclick="setComplaintStatus(${c.complaint_id}, 'closed')">Close</button>
+              </div>
+            </td>
+          </tr>`;
+      });
+    } catch (e) { console.error(e); }
+  }
+
+  async function updateComplaint() {
+    const complaint_id = parseInt(document.getElementById('complaintId').value);
+    const status = document.getElementById('complaintStatus').value;
+    if (!complaint_id) { showMsg('complaintMsg', 'Enter a complaint ID.', 'error'); return; }
+    await setComplaintStatus(complaint_id, status);
+    showMsg('complaintMsg', 'Complaint updated.', 'success');
+  }
+
+  async function setComplaintStatus(complaint_id, status) {
+    try {
+      await fetch('/complaints/status', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ complaint_id, status })
+      });
+      loadComplaints();
+    } catch (e) { console.error(e); }
+  }
+
+  // ── REPORTS ──
+  async function loadRevenueReport() {
+    try {
+      const res = await fetch('/reports/revenue');
+      const data = await res.json();
+      const tbody = document.querySelector('#revenueTable tbody');
+      tbody.innerHTML = '';
+      if (!data.revenue?.length) { tbody.innerHTML = '<tr><td colspan="3" class="empty">No payment data yet</td></tr>'; return; }
+      data.revenue.forEach(r => {
+        tbody.innerHTML += `<tr><td>${r.city}</td><td>Rs. ${parseFloat(r.net_revenue).toFixed(0)}</td><td>${r.total_payments}</td></tr>`;
+      });
+    } catch (e) { console.error(e); }
+  }
+
+  async function loadLowRatedDrivers() {
+    try {
+      const res = await fetch('/reports/low-rated-drivers');
+      const data = await res.json();
+      const tbody = document.querySelector('#lowRatedTable tbody');
+      tbody.innerHTML = '';
+      if (!data.drivers?.length) { tbody.innerHTML = '<tr><td colspan="4" class="empty">No low-rated drivers</td></tr>'; return; }
+      data.drivers.forEach(d => {
+        tbody.innerHTML += `<tr><td>${d.driver_id}</td><td>${d.full_name}</td><td style="color:#ff6b6b">${parseFloat(d.avg_score).toFixed(1)} ★</td><td>${d.total_ratings}</td></tr>`;
+      });
+    } catch (e) { console.error(e); }
+  }
+
+  async function loadRidersActivity() {
+    try {
+      const res = await fetch('/reports/riders-activity');
+      const data = await res.json();
+      const tbody = document.querySelector('#ridersActivityTable tbody');
+      tbody.innerHTML = '';
+      if (!data.riders?.length) { tbody.innerHTML = '<tr><td colspan="6" class="empty">No riders yet</td></tr>'; return; }
+      data.riders.forEach(r => {
+        tbody.innerHTML += `<tr><td>${r.user_id}</td><td>${r.full_name}</td><td style="color:#777;font-size:0.78rem">${r.email}</td><td>${badge(r.account_status)}</td><td>${r.total_rides}</td><td>${r.completed_rides}</td></tr>`;
+      });
+    } catch (e) { console.error(e); }
+  }
+
+  async function loadTripsReport() {
+    try {
+      const res = await fetch('/reports/trips');
+      const data = await res.json();
+      const tbody = document.querySelector('#tripsReportTable tbody');
+      tbody.innerHTML = '';
+      if (!data.trips?.length) { tbody.innerHTML = '<tr><td colspan="9" class="empty">No completed trips yet</td></tr>'; return; }
+      data.trips.forEach(t => {
+        tbody.innerHTML += `<tr>
+          <td>#${t.ride_id}</td><td>${t.rider_name}</td><td>${t.driver_name}</td>
+          <td style="font-size:0.78rem">${t.make} ${t.model} (${t.vehicle_type})</td>
+          <td>${t.pickup}</td><td>${t.dropoff}</td>
+          <td>Rs. ${parseFloat(t.fare||0).toFixed(0)}</td>
+          <td>${t.distance_km||'—'}</td><td>${t.duration_min||'—'}</td>
+        </tr>`;
+      });
+    } catch (e) { console.error(e); }
+  }
+
+  async function loadTopDrivers() {
+    try {
+      const res = await fetch('/reports/top-drivers');
+      const data = await res.json();
+      const tbody = document.querySelector('#topDriversTable tbody');
+      tbody.innerHTML = '';
+      if (!data.drivers?.length) { tbody.innerHTML = '<tr><td colspan="5" class="empty">No top-rated drivers yet</td></tr>'; return; }
+      data.drivers.forEach(d => {
+        tbody.innerHTML += `<tr><td>${d.driver_id}</td><td>${d.full_name}</td><td style="color:#f5c842">${parseFloat(d.avg_rating).toFixed(1)} ★</td><td>${d.total_trips}</td><td>${badge(d.verification_status)}</td></tr>`;
+      });
+    } catch (e) { console.error(e); }
+  }
+
+  async function loadPromoUsage() {
+    try {
+        const res = await fetch('/reports/promo-usage');
+        const data = await res.json();
+        const tbody = document.querySelector('#promoUsageTable tbody');
+        tbody.innerHTML = '';
+        if (!data.usage?.length) {
+            tbody.innerHTML = '<tr><td colspan="7" class="empty">No promo codes used yet</td></tr>';
+            return;
+        }
+        data.usage.forEach(u => {
+            const date = u.transaction_date ? new Date(u.transaction_date).toLocaleDateString() : '—';
+            tbody.innerHTML += `<tr>
+                <td>#${u.payment_id}</td>
+                <td>#${u.ride_id}</td>
+                <td style="color:#5ade8e;font-weight:600">${u.code}</td>
+                <td>${u.discount_percent}%</td>
+                <td style="color:#f5c842">Rs. ${parseFloat(u.discount_applied).toFixed(0)}</td>
+                <td>Rs. ${parseFloat(u.amount).toFixed(0)}</td>
+                <td>${date}</td>
+            </tr>`;
+        });
+    } catch (e) { console.error(e); }
+  } 
+
+  // ── FARE RULES ──
+  async function loadFareRules() {
+    try {
+      const res = await fetch('/fare-rules');
+      const data = await res.json();
+      const tbody = document.querySelector('#fareRulesTable tbody');
+      tbody.innerHTML = '';
+      if (!data.rules?.length) { tbody.innerHTML = '<tr><td colspan="9" class="empty">No fare rules defined</td></tr>'; return; }
+      data.rules.forEach(r => {
+        tbody.innerHTML += `
+          <tr data-rule-id="${r.rule_id}">
+            <td>${r.rule_id}</td>
+            <td><b>${r.city}</b></td>
+            <td><input type="number" step="0.01" value="${r.base_fare}" data-field="base_fare" style="width:90px"></td>
+            <td><input type="number" step="0.01" value="${r.per_km_rate}" data-field="per_km_rate" style="width:80px"></td>
+            <td><input type="number" step="0.01" value="${r.per_minute_rate}" data-field="per_minute_rate" style="width:80px"></td>
+            <td><input type="number" step="0.01" min="1" value="${r.surge_multiplier}" data-field="surge_multiplier" style="width:70px"></td>
+            <td><input type="time" value="${r.peak_hours_start || ''}" data-field="peak_hours_start" style="width:115px"></td>
+            <td><input type="time" value="${r.peak_hours_end || ''}" data-field="peak_hours_end" style="width:115px"></td>
+            <td><button class="btn btn-green btn-sm" onclick="saveFareRule(${r.rule_id})">Save</button></td>
+          </tr>`;
+      });
+    } catch (e) { console.error(e); }
+  }
+
+  async function saveFareRule(rule_id) {
+    const row = document.querySelector(`tr[data-rule-id="${rule_id}"]`);
+    if (!row) return;
+    const payload = { rule_id };
+    row.querySelectorAll('input[data-field]').forEach(inp => {
+      payload[inp.dataset.field] = inp.value;
+    });
+    try {
+      const res = await fetch('/fare-rules/update', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      showMsg('frUpdateMsg', data.message, data.success ? 'success' : 'error');
+      const colour = data.success ? 'rgba(90,222,142,0.18)' : 'rgba(255,107,107,0.18)';
+      row.style.transition = 'background 0.4s ease';
+      row.style.background = colour;
+      setTimeout(() => { row.style.background = ''; }, 1500);
+    } catch (e) {
+      showMsg('frUpdateMsg', 'Connection error.', 'error');
+      row.style.background = 'rgba(255,107,107,0.18)';
+      setTimeout(() => { row.style.background = ''; }, 1500);
+    }
+  }
+
+  async function createFareRule() {
+    const payload = {
+      city:              document.getElementById('frCity').value.trim(),
+      base_fare:         document.getElementById('frBase').value,
+      per_km_rate:       document.getElementById('frPerKm').value,
+      per_minute_rate:   document.getElementById('frPerMin').value,
+      surge_multiplier:  document.getElementById('frSurge').value || 1.0,
+      peak_hours_start:  document.getElementById('frPeakStart').value,
+      peak_hours_end:    document.getElementById('frPeakEnd').value,
+    };
+    if (!payload.city || !payload.base_fare || !payload.per_km_rate || !payload.per_minute_rate) {
+      showMsg('frCreateMsg', 'City, base, per-km and per-min are required.', 'error'); return;
+    }
+    try {
+      const res = await fetch('/fare-rules/create', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      showMsg('frCreateMsg', data.message, data.success ? 'success' : 'error');
+      if (data.success) {
+        ['frCity','frBase','frPerKm','frPerMin','frSurge','frPeakStart','frPeakEnd'].forEach(id => document.getElementById(id).value = '');
+        loadFareRules();
+      }
+    } catch (e) { showMsg('frCreateMsg', 'Connection error.', 'error'); }
+  }
+
+  function logout() { sessionStorage.clear(); window.location.href = '/index.html'; }
+
+  // init
+  loadOverview();
+</script>
+</body>
+</html>
